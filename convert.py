@@ -15,10 +15,11 @@ def csv_to_json(input_path, output_path):
 def json_to_csv(input_path, output_path):
     with open(input_path, encoding="utf-8") as f:
         data = json.load(f)
-    if not isinstance(data, list) or not data:
+    if not isinstance(data, list) or not data or not all(isinstance(row, dict) for row in data):
         print("Input JSON must be a non-empty list of objects.")
         return
-    fieldnames = list(data[0].keys())
+    # Objects can have different keys, so collect them all in the order they appear.
+    fieldnames = list(dict.fromkeys(key for row in data for key in row))
     with open(output_path, "w", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=fieldnames)
         writer.writeheader()
